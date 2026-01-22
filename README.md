@@ -1,33 +1,37 @@
-# AION-CORE: Physics-Anchored Anticipatory Control Kernel
+# AION-CORE v19.2: Deterministic VDE Control Kernel
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-TRL%204%20(Sim%20Validated)-success?style=for-the-badge&logo=python" alt="Status">
-  <img src="https://img.shields.io/badge/Architecture-COOK%20Framework-blueviolet?style=for-the-badge&logo=arduino" alt="Architecture">
-  <img src="https://img.shields.io/badge/Platform-FPGA%20%2F%20Verilog%20HDL-red?style=for-the-badge&logo=xilinx" alt="Platform">
+  <img src="https://img.shields.io/badge/Status-Research--Ready-success?style=for-the-badge" alt="Status">
+  <img src="https://img.shields.io/badge/Architecture-Dual--Layer%20COOK-blue?style=for-the-badge" alt="Arch">
 </p>
 
+## ⚛️ Overview
+**AION-CORE v19.2** is a deterministic control kernel designed for sub-microsecond suppression of Vertical Displacement Events (VDE) in spherical tokamaks.
+
+## 🏗️ Architecture
+
+```mermaid
+graph TD
+    subgraph Sensors
+        M[Mirnov Coils] --> Filter
+    end
+    subgraph Layer0 [L0: Estimation]
+        Filter[Adaptive Alpha-Beta Filter] --> Logic
+    end
+    subgraph Layer1 [L1: Control]
+        Logic{Stability?} -->|Safe| PID[Baseline PID]
+        Logic -->|Critical| SMC[SMC Guardian]
+    end
+    SMC --> Actuators
+    PID --> Actuators
+
+```
+
+## 📂 Repository Structure
+
+* `src/kernel/`: Core Python/HDL implementation.
+* `docs/academic/`: Technical papers and LaTeX source files.
+
 ---
 
-## 📊 LIVE TELEMETRY DASHBOARD
-**Validation Shot:** NSTX-U High Performance | **Controller:** PI-POD v2.2
-
-![Telemetry Dashboard](validation/media/telemetry_dashboard.png)
-
-> **NOTA:** Se a imagem acima não carregar, verifique a pasta `validation/media/` no repositório.
->
-> **SUCCESS:** The graph above shows the AION-CORE stabilizing a vertical displacement event (VDE) within 5ms.
-
----
-
-## 🏗️ Módulos de Código (Agora Disponíveis)
-
-Os códigos de "Propriedade Industrial" (AION-BURN) foram restaurados e estão seguros na pasta `src/`:
-
-| Arquivo | Descrição | Linguagem |
-| :--- | :--- | :--- |
-| **`aion_burn_prototype_v2.py`** | Prova física do acoplamento térmico-mecânico | Python |
-| **`aion_fpga_twin_bus.sv`** | Hardware Guardian que conecta as torres | SystemVerilog |
-| **`aion_burn_types_v1.sv`** | Definição de tipos Q16.16 para FPGA | SystemVerilog |
-
----
-*AION-CORE Project - MARK X*
+**Guilherme Brasil de Souza** | *v19.2 Release*
