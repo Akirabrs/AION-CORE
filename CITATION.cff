@@ -5,6 +5,6 @@ authors:
     given-names: "Guilherme"
 title: "AION-CORE v19.2"
 version: 19.2
-doi: 10.5281/zenodo.18344359
+doi: https://doi.org/10.5281/zenodo.18344359
 date-released: 2026-01-22
 url: "https://github.com/Akirabrs/AION-CORE"
