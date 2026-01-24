@@ -1,18 +1,41 @@
-# ERRATUM: AION-CORE v19.2
-**Release Date:** January 24, 2026  
-**Associated DOI:** [10.5281/zenodo.18344359](https://doi.org/10.5281/zenodo.18344359)
+# Erratum: Technical Discrepancies and Refinements for AION-CORE v19.2
 
-Following the initial release of AION-CORE v19.2, the author identified technical inconsistencies that require clarification and correction. These findings have been addressed in the subsequent v20.0 release.
+**Release Date:** January 24, 2026
 
-### 1. Technical Corrections
-* **Syntax Error (L180):** A typographical error was identified in the `VirtualDiagnostics` class within `aion_core_controller.py`. The assignment `signals = {}p` was corrected to `signals = {}`.
-* **State Estimation:** The outlier detection logic was migrated from a 3-Sigma (Mean-based) approach to a Median Absolute Deviation (MAD) framework to improve robustness against non-Gaussian sensor spikes.
+**Persistent DOI:** [10.5281/zenodo.18344359](https://doi.org/10.5281/zenodo.18344359)
 
-### 2. Nomenclature and Scope
-* **Simulation Fidelity:** The term "Realistic Physics Modeling" has been refined to **"Enhanced Physics-Based Simulation"**. This change accurately reflects the 1D filamentary nature of the model, acknowledging that complex 3D eddy currents and halo currents are simplified as linear damping coefficients in this iteration.
+**Author:** Guilherme Brasil de Souza
 
-### 3. Data Interpretation (Table 2)
-* The comparison between AION-CORE (14.8 mm error) and DIII-D/ITER benchmarks (10-15 mm) was clarified. While DIII-D values represent steady-state precision, AION-CORE's metrics refer to **survival containment** during high-growth instability events ($\gamma \approx 2800$ rad/s).
+## Overview
 
-### 4. Impact on Findings
-These corrections do not invalidate the core conclusion of the paper; rather, they reinforce the robustness of the SMC Guardian when faced with non-ideal plant constraints and realistic actuator lag.
+This note serves to formally identify and document specific inconsistencies between the current software implementation (v19.2) and the accompanying technical paper. These discrepancies were identified during post-release validation and internal sensitivity analysis.
+
+## 1. Identified Technical Errors
+
+### 1.1 Critical Syntax Artifact
+
+A typographical error exists in the `VirtualDiagnostics` class within the `aion_core_controller.py` script (Line 180). The initialization `signals = {}p` contains a non-functional character ('p') that prevents execution in standard Python environments. Users are advised to manually correct this to `signals = {}` for immediate local testing.
+
+### 1.2 State Estimation Architecture
+
+While the technical paper details an **Adaptive Kalman Filter (AKF)** for state estimation, the v19.2 source code utilizes an **Adaptive Alpha-Beta Filter**. Although the Alpha-Beta filter serves as a computationally efficient proxy for initial validation, it does not fully implement the Riccati covariance equations described in the mathematical framework of the paper.
+
+## 2. Methodological Inconsistencies
+
+### 2.1 Physical Model Fidelity
+
+The mathematical model in Section 2 of the paper describes a plant with effective plasma mass (), instability forces (), and wall damping. However, the current code release uses a simplified phenomenological exponential growth model. Consequently, the coupling between plasma inertia and control effort is not explicitly represented in the v19.2 simulation engine.
+
+### 2.2 Actuator Dynamics
+
+The **RL Actuator Dynamics** () described in Section 3.2 of the paper are absent from the v19.2 code. The controller currently assumes direct current control without the inductive lag inherent in magnetic coils, which may result in overly optimistic stabilization results in high-growth rate scenarios.
+
+## 3. Metric and Performance Discrepancies
+
+The performance benchmarks cited in Table 2 (Maximum Displacement) were affected by a misalignment in the data logging arrays, leading to inconsistent values in some simulation scenarios. The reported Signal-to-Noise Ratio (SNR) in v19.2 does not reflect the realistic noise-floor of NSTX-U Mirnov coils, which has been identified as a target for correction.
+
+## 4. Resolution and Future Updates
+
+The author acknowledges these discrepancies as part of the ongoing refinement of the AION-CORE architecture. All technical errors, nomenclature inconsistencies (specifically regarding "Realistic Physics"), and the transition to a formal AKF implementation are currently under development.
+
+**These issues will be fully addressed and corrected in the next scheduled software version and repository upload.**
